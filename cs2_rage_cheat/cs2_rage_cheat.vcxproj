@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{a11847ab-db73-4ea4-be2d-185f857b47f1}</ProjectGuid>
+    <RootNamespace>cs2ragecheat</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <IncludePath>$(ProjectDir);$(IncludePath)</IncludePath>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;_DEBUG;CS2RAGECHEAT_EXPORTS;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableUAC>false</EnableUAC>
+    </Link>
+    <Manifest>
+      <EnableSegmentHeap>true</EnableSegmentHeap>
+    </Manifest>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;NDEBUG;CS2RAGECHEAT_EXPORTS;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableUAC>false</EnableUAC>
+    </Link>
+    <Manifest>
+      <EnableSegmentHeap>true</EnableSegmentHeap>
+    </Manifest>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_DEBUG;CS2RAGECHEAT_EXPORTS;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <AdditionalIncludeDirectories>$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableUAC>false</EnableUAC>
+      <AdditionalDependencies>d3dx11.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(ProjectDir)lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+    </Link>
+    <Manifest>
+      <EnableSegmentHeap>true</EnableSegmentHeap>
+    </Manifest>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>NDEBUG;CS2RAGECHEAT_EXPORTS;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableUAC>false</EnableUAC>
+    </Link>
+    <Manifest>
+      <EnableSegmentHeap>true</EnableSegmentHeap>
+    </Manifest>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClInclude Include="context\game.h" />
+    <ClInclude Include="framework.h" />
+    <ClInclude Include="context\entity.h" />
+    <ClInclude Include="game\Game.h" />
+    <ClInclude Include="game\hook_manager.h" />
+    <ClInclude Include="game\RageBot.h" />
+    <ClInclude Include="game\visuals.h" />
+    <ClInclude Include="hooks\client.h" />
+    <ClInclude Include="hooks\input_system.h" />
+    <ClInclude Include="hooks\steam.h" />
+    <ClInclude Include="imgui_d11\imconfig.h" />
+    <ClInclude Include="imgui_d11\imgui.h" />
+    <ClInclude Include="imgui_d11\imgui_impl_dx11.h" />
+    <ClInclude Include="imgui_d11\imgui_impl_win32.h" />
+    <ClInclude Include="imgui_d11\imgui_internal.h" />
+    <ClInclude Include="imgui_d11\imstb_rectpack.h" />
+    <ClInclude Include="imgui_d11\imstb_textedit.h" />
+    <ClInclude Include="imgui_d11\imstb_truetype.h" />
+    <ClInclude Include="memory\crt.h" />
+    <ClInclude Include="memory\InterfaceLess.h" />
+    <ClInclude Include="memory\pe64.h" />
+    <ClInclude Include="memory\stb_sprintf.h" />
+    <ClInclude Include="menu\Menu.h" />
+    <ClInclude Include="minhook\buffer.h" />
+    <ClInclude Include="minhook\hde\hde32.h" />
+    <ClInclude Include="minhook\hde\hde64.h" />
+    <ClInclude Include="minhook\hde\pstdint.h" />
+    <ClInclude Include="minhook\hde\table32.h" />
+    <ClInclude Include="minhook\hde\table64.h" />
+    <ClInclude Include="minhook\minhook.h" />
+    <ClInclude Include="minhook\trampoline.h" />
+    <ClInclude Include="output\animationsystem_dll.hpp" />
+    <ClInclude Include="output\buttons.hpp" />
+    <ClInclude Include="output\client_dll.hpp" />
+    <ClInclude Include="output\engine2_dll.hpp" />
+    <ClInclude Include="output\host_dll.hpp" />
+    <ClInclude Include="output\interfaces.hpp" />
+    <ClInclude Include="output\materialsystem2_dll.hpp" />
+    <ClInclude Include="output\networksystem_dll.hpp" />
+    <ClInclude Include="output\offsets.hpp" />
+    <ClInclude Include="output\panorama_dll.hpp" />
+    <ClInclude Include="output\particles_dll.hpp" />
+    <ClInclude Include="output\pulse_system_dll.hpp" />
+    <ClInclude Include="output\rendersystemdx11_dll.hpp" />
+    <ClInclude Include="output\resourcesystem_dll.hpp" />
+    <ClInclude Include="output\scenesystem_dll.hpp" />
+    <ClInclude Include="output\schemasystem_dll.hpp" />
+    <ClInclude Include="output\server_dll.hpp" />
+    <ClInclude Include="output\soundsystem_dll.hpp" />
+    <ClInclude Include="output\steamaudio_dll.hpp" />
+    <ClInclude Include="output\vphysics2_dll.hpp" />
+    <ClInclude Include="output\worldrenderer_dll.hpp" />
+    <ClInclude Include="sdk\client_trace.h" />
+    <ClInclude Include="sdk\client_weapon.h" />
+    <ClInclude Include="sdk\color.h" />
+    <ClInclude Include="sdk\cvar.h" />
+    <ClInclude Include="sdk\engine.h" />
+    <ClInclude Include="sdk\inputsystem.h" />
+    <ClInclude Include="include\buttons.hpp" />
+    <ClInclude Include="include\convars\convars.hpp" />
+    <ClInclude Include="include\cs2.hpp" />
+    <ClInclude Include="include\engine\cbaseusercmdpb.h" />
+    <ClInclude Include="include\engine\ccsgoinput.h" />
+    <ClInclude Include="include\engine\ccsgoinputhistoryentrypb.h" />
+    <ClInclude Include="include\engine\ccsgousercmdpb.h" />
+    <ClInclude Include="include\engine\cinbuttonstatepb.h" />
+    <ClInclude Include="include\engine\cmsgqangle.h" />
+    <ClInclude Include="include\engine\cmsgvector.h" />
+    <ClInclude Include="include\engine\csgointerpolationinfopb.h" />
+    <ClInclude Include="include\engine\csubtickmovestep.h" />
+    <ClInclude Include="include\engine\cswapchaindx11.h" />
+    <ClInclude Include="include\engine\cusercmd.h" />
+    <ClInclude Include="include\engine\cviewsetup.h" />
+    <ClInclude Include="include\impl\entity_system.hpp" />
+    <ClInclude Include="include\interfaces\interfaces.hpp" />
+    <ClInclude Include="include\macros.hpp" />
+    <ClInclude Include="include\offsets\offsets.hpp" />
+    <ClInclude Include="include\patterns\patterns.hpp" />
+    <ClInclude Include="include\protobufs\protobufs.hpp" />
+    <ClInclude Include="include\schemas\animationsystem_dll.hpp" />
+    <ClInclude Include="include\schemas\client_dll.hpp" />
+    <ClInclude Include="include\schemas\engine2_dll.hpp" />
+    <ClInclude Include="include\schemas\host_dll.hpp" />
+    <ClInclude Include="include\schemas\materialsystem2_dll.hpp" />
+    <ClInclude Include="include\schemas\networksystem_dll.hpp" />
+    <ClInclude Include="include\schemas\panorama_dll.hpp" />
+    <ClInclude Include="include\schemas\particles_dll.hpp" />
+    <ClInclude Include="include\schemas\pulse_system_dll.hpp" />
+    <ClInclude Include="include\schemas\rendersystemdx11_dll.hpp" />
+    <ClInclude Include="include\schemas\resourcesystem_dll.hpp" />
+    <ClInclude Include="include\schemas\scenesystem_dll.hpp" />
+    <ClInclude Include="include\schemas\schemasystem_dll.hpp" />
+    <ClInclude Include="include\schemas\server_dll.hpp" />
+    <ClInclude Include="include\schemas\soundsystem_dll.hpp" />
+    <ClInclude Include="include\schemas\steamaudio_dll.hpp" />
+    <ClInclude Include="include\schemas\vphysics2_dll.hpp" />
+    <ClInclude Include="include\schemas\worldrenderer_dll.hpp" />
+    <ClInclude Include="memory\common.h" />
+    <ClInclude Include="memory\keyvalue3.h" />
+    <ClInclude Include="memory\memory.h" />
+    <ClInclude Include="pch.h" />
+    <ClInclude Include="sdk\macros.h" />
+    <ClInclude Include="sdk\math\vector.h" />
+    <ClInclude Include="sdk\proto.h" />
+    <ClInclude Include="utils\fnv1a.h" />
+    <ClInclude Include="utils\hook.h" />
+    <ClInclude Include="utils\random.h" />
+    <ClInclude Include="utils\tinyformat.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="dllmain.cpp" />
+    <ClCompile Include="game\Game.cpp" />
+    <ClCompile Include="game\hook_manager.cpp" />
+    <ClCompile Include="game\RageBot.cpp" />
+    <ClCompile Include="game\visuals.cpp" />
+    <ClCompile Include="hooks\client.cpp" />
+    <ClCompile Include="hooks\steam.cpp" />
+    <ClCompile Include="imgui_d11\imgui.cpp" />
+    <ClCompile Include="imgui_d11\imgui_draw.cpp" />
+    <ClCompile Include="imgui_d11\imgui_impl_dx11.cpp" />
+    <ClCompile Include="imgui_d11\imgui_impl_win32.cpp" />
+    <ClCompile Include="imgui_d11\imgui_tables.cpp" />
+    <ClCompile Include="imgui_d11\imgui_widgets.cpp" />
+    <ClCompile Include="memory\InterfaceLess.cpp" />
+    <ClCompile Include="memory\memory.cpp" />
+    <ClCompile Include="menu\Menu.cpp" />
+    <ClCompile Include="minhook\buffer.c" />
+    <ClCompile Include="minhook\hde\hde32.c" />
+    <ClCompile Include="minhook\hde\hde64.c" />
+    <ClCompile Include="minhook\hook.c" />
+    <ClCompile Include="minhook\trampoline.c" />
+    <ClCompile Include="offset\client_offset.h" />
+    <ClCompile Include="pch.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="sdk\client_trace.cpp" />
+    <ClCompile Include="sdk\cvar.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <Library Include="lib\d3dx11.lib" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

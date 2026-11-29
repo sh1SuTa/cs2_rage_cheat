@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="cs2_rage_cheat/cs2_rage_cheat.vcxproj" Id="a11847ab-db73-4ea4-be2d-185f857b47f1" />
+</Solution>
