@@ -159,6 +159,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="context\game.h" />
+    <ClInclude Include="feature\movement.h" />
     <ClInclude Include="framework.h" />
     <ClInclude Include="context\entity.h" />
     <ClInclude Include="game\Game.h" />
@@ -269,6 +270,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="dllmain.cpp" />
+    <ClCompile Include="feature\movement.cpp" />
     <ClCompile Include="game\Game.cpp" />
     <ClCompile Include="game\hook_manager.cpp" />
     <ClCompile Include="game\RageBot.cpp" />

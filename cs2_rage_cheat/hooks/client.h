@@ -56,6 +56,13 @@ struct global_vars_t
 	char* map_path; //0x0164
 	char* map_name; //0x016C
 }; // Size: 0x0200
+// 暂存区：NL 用静态记录 0xCF9FA0，你用局部结构即可
+struct StagedCmd {
+	float pitch, yaw, roll;     // +0x00/+0x04/+0x08
+	float fwd, left, up;        // +0x0C/+0x10/+0x14
+	// ...
+	void* flags;                // +0x28
+};
 void my_override_view(void* rcx, cview_setup* view_setup);
 using fnOverrideView= void(__stdcall*)( void*, cview_setup*);
 inline void* orgin_override_view = nullptr;
@@ -90,4 +97,4 @@ inline cs2_player_controller* LocalPlayerController;
 
 
 using GetMgr_t = void* (__fastcall*)(void* ctx);
-using GetCmd_t = sdk::Cuser_cmd * (__fastcall*)(void* ctx, int seq);
+using GetCmd_t = void* (__fastcall*)(void* ctx, int seq);

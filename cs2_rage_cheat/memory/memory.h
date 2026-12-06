@@ -57,4 +57,10 @@ namespace MEM
 		using VirtualFn_t = T(*)(const void*, decltype(argList)...);
 		return (*reinterpret_cast<VirtualFn_t* const*>(reinterpret_cast<std::uintptr_t>(thisptr)))[nIndex](thisptr, argList...);
 	}
+	// NL 原版：一次减法 + 一次无符号比较，同时查上下界
+	__forceinline bool Valid(const void* p) noexcept
+	{
+		const auto v = reinterpret_cast<std::uintptr_t>(p);
+		return (v - 0x10000) <= 0x7FFFFFFEFFFEULL;
+	}
 }

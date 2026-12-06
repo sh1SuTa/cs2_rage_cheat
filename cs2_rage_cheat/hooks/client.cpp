@@ -1,5 +1,5 @@
 #include "client.h"
-
+#include"../feature/movement.h"
 void my_override_view(void* rcx, cview_setup* view_setup)
 {
 	const auto client_base = reinterpret_cast<uintptr_t>(game->client_module);
@@ -311,88 +311,262 @@ void clear_subticks(uint8_t* pBaseCmd)
 		OutputDebugStringA(b);
 	}
 }
-bool __fastcall myCreateMove(sdk::ccsgo_input* thisptr, unsigned int stage, bool active)
+static StagedCmd staged;
+void CommitToGame(void* base)
 {
-	bool result = reinterpret_cast<fnCreateMove>(orgin_createMove)(thisptr, stage, active);
-	if (!thisptr || !Menu::RageBot ) return result;
 	
-	__try
-	{
-		
-		//void* ctx  = ((context::GetCtx_t)(context::client_module + 0x96C010))(0);//48 83 EC 28 83 F9 FF 75  17 48 8B 0D ?? ?? BF 01 48 8D 54 24 ??
-		void* mgr = ((GetMgr_t)(context::client_module + CUserCmd::kGetUserCmdManager_rva))(reinterpret_cast<void*>(context::localController));//41 56 41 57 48 83 EC 48  48 8D 54 24 68 E8 ?? ??
-		int   seq = *(int*)((char*)mgr + 0x5910) ;//0x5910 = m_nLastOutgoingCommand
-		//sdk::Cuser_cmd* cmd = ((GetCmd_t)(context::client_module + CUserCmd::kGetCUserCmdBySequenceNumber_rva))(reinterpret_cast<void*>(context::localController), seq);
-		const auto cmd = reinterpret_cast<uint8_t*>(mgr) + 0x98 * (static_cast<unsigned>(seq) % 150);
-		//if (*reinterpret_cast<const int*>(cmd + 0x8) != seq) {
-		//	//+8 存储的是序号
-		//	return result;
-		//}
-		if (!cmd) return result;
-		auto pBaseCmd = *reinterpret_cast<uint8_t**>(reinterpret_cast<uint8_t*>(cmd) + 0x40);
-		auto services = *reinterpret_cast<std::uintptr_t*>(context::localPawn +
-			cs2_dumper::schemas::client_dll::C_BasePlayerPawn::m_pMovementServices);
-		
-		
-		RageBot::CmdPlan plan;
-		static bool stopFire = false;
-		auto* const held = reinterpret_cast<unsigned long long*>(cmd + 0x60);
-		auto* const changed = reinterpret_cast<unsigned long long*>(cmd + 0x68);
-		if (RageBot::think(thisptr, seq, plan) && plan.shoot) {  // 选不到目标/伤害不够 → 不动作
-			
-			
-			if (plan.want_stop) {
-				__try
-				{
-					
-				}
-				__except (EXCEPTION_EXECUTE_HANDLER) {
-					OutputDebugStringA("[CS2] apply_stop EXCEPTION!");
-				}
-			}if (plan.shoot) {
-				__try
-				{
-					
-					*held |= 1ull;
-					*changed |= 1ull;
-					stopFire = true;
-				}
-				__except (EXCEPTION_EXECUTE_HANDLER) {
-					OutputDebugStringA("[CS2] apply_shoot EXCEPTION!");
-				}
-			}
-			 
-		
-			
-		}if (stopFire) {
-			__try
-			{
 
-				*held &= ~1ull;
-				*changed |= 1ull;
-				stopFire = false;
-			}
-			__except (EXCEPTION_EXECUTE_HANDLER) {
-				OutputDebugStringA("[CS2] apply_stopFire EXCEPTION!");
-			}
+	auto* pBaseCmd = *reinterpret_cast<uint8_t**>(
+		reinterpret_cast<uint8_t*>(base) + 0x40);    // 0x1C9158 rdx=[rbx+0x40]
+	if (!pBaseCmd) return;                           // 0x1C9188 test rdx,rdx / je
+
+	auto* angleObj = *reinterpret_cast<uint8_t**>(pBaseCmd + 0x40);  // 0x1C918D
+
+	// 范围卫式（0x1C9191–0x1C919B）：angleObj 无效只跳过角度，仍写移动量
+	bool angleOk = reinterpret_cast<uintptr_t>(angleObj) - 0x10000 <= 0x7FFFFFFEFFFELL;
+
+	if (angleOk) {
+		*reinterpret_cast<float*>(angleObj + 0x18) = staged.pitch;  // 0x1C91A5
+		*reinterpret_cast<float*>(angleObj + 0x1C) = staged.yaw;    // 0x1C91B6
+		*reinterpret_cast<float*>(angleObj + 0x20) = staged.roll;   // 0x1C91C7
+	}
+	*reinterpret_cast<float*>(pBaseCmd + 0x58) = staged.fwd;        // 0x1C91D4
+	*reinterpret_cast<float*>(pBaseCmd + 0x5C) = staged.left;       // 0x1C91E1
+	*reinterpret_cast<float*>(pBaseCmd + 0x60) = staged.up;         // 0x1C91EE
+	*reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(base) + 0x60) = staged.flags; // 0x1C91FA
+}
+void BuildCommand(void* cmd, void** second_slot) {
+	if (!cmd)                       return;
+	if (!*second_slot)              return;
+	//本 tick 的命令标志快照，后面会被修改，并在函数尾部写回`cmd+0x70`
+	uint64_t saved = *(uint64_t*)((uint8_t*)cmd + 0x70);
+}
+void* GetCurrentCmd(void* input) {
+	//void* ctx  = ((context::GetCtx_t)(context::client_module + 0x96C010))(0);//48 83 EC 28 83 F9 FF 75  17 48 8B 0D ?? ?? BF 01 48 8D 54 24 ??
+	void* mgr = ((GetMgr_t)(context::client_module + CUserCmd::kGetUserCmdManager_rva))(reinterpret_cast<void*>(input));//41 56 41 57 48 83 EC 48  48 8D 54 24 68 E8 ?? ??
+	int   seq = *(int*)((char*)mgr + 0x5910);//0x5910 = m_nLastOutgoingCommand
+	void* cmd = ((GetCmd_t)(context::client_module + CUserCmd::kGetCUserCmdBySequenceNumber_rva))(input, seq);
+	return cmd;
+}
+// PreTick: 0x2A0F90–0x2A21DB（.pdata 拆成 10 块）
+// 原型（事实）：void F2A0F90(int slot)，只用 ECX；返回值未被使用
+#ifdef TEST
+
+
+void PreTick(int slot)
+{
+	if (slot != 0) return;                    // 0x2A0F92
+
+	// ---- A. 静态初始化 ----
+	F29A670();                                 // 0x2A0FDB
+	F29A770();                                 // 0x2A0FE0  按名字查表填偏移全局
+
+	// ---- B. 时间步长 dt ----
+	const double now = F2A0CF0();              // 0x2A0FE5  时钟
+	double delta = now - g_lastTime;           // 0x9F3CA0
+	if (delta < 0.0) delta = 0.0;              // clamp(0, 1)
+	if (delta > 1.0) delta = 1.0;
+	g_lastTime = now;                         // 0x2A1016
+	g_dt = (float)delta;                // 0x9F3CA8
+
+	// ---- C. 清零默认状态区 ----
+	ZeroMemory(reinterpret_cast<void*>(0x9F3BE0), 0x80);  // 0x2A10B1
+	// 另清 0x9F3BA4/BB4/D98/ED8/EE0/F58
+
+	// ---- D. 惰性初始化（与钩子入口同构）----
+	if (!g_inited) {                           // 0xCD1304
+		F3A0B60(&g_ctrl);                      // 0x2A1159 → 0x1108A00
+		g_pawn = F3A0C50(&g_ctrl);              // 0x2A116F → 0x11089F8
+		g_inited = true;
+	}
+
+	void* pawn = g_pawn;
+	if (!pawn) {
+		SetStatus("no local pawn");             // 0x2A21A9
+		goto TAIL;
+	}
+
+	// ---- E. pawn 合法性 ----
+	const int pawnIdx = F11200(
+		reinterpret_cast<uint8_t*>(pawn) + *(uint32_t*)0xCA09F0);  // 0x2A11D6
+
+	if ((uint32_t)(pawnIdx - 1) > 999 ||
+		!*(uint8_t*)0xCFE7B0 ||
+		!*(uint8_t*)0xCD1AC4 ||
+		!*(uint64_t*)0x961A38) {
+		SetStatus("invalid state");             // 0x2A216E
+		goto TAIL;
+	}
+
+	// ---- F. pawn 变化 → 重置 ----
+	if (g_cachedPawn != pawn) {                // 0x9F3CB0
+		F2A8B60();                              // 0x2A121D  清容器链表
+		ZeroMemory(reinterpret_cast<void*>(0x9F3DD4), 0xB4);
+		F29D2A0();                              // 0x2A133C
+	}
+	g_cachedPawn = pawn;                        // 0x2A1349
+
+	// ---- G. 武器 vdata ----
+	void* vd = F_F3A0(
+		reinterpret_cast<uint8_t*>(pawn) + *(uint32_t*)0xCA0A0C);   // 0x2A1379
+	if (!vd) { SetStatus("no weapon"); goto TAIL; }
+
+	void* vdata = reinterpret_cast<uint8_t*>(F_F3A0(
+		F3A0940(&tmp, F11200(
+			reinterpret_cast<uint8_t*>(vd) + *(uint32_t*)0xCA0A10)))
+		+ *(uint32_t*)0x9619C0 + *(uint32_t*)0x9619A0);             // 0x2A13BA
+	if (!vdata) { SetStatus("no weapon vdata"); goto OUT; }          // 0x2A13C7
+
+	// ---- H. 取输入视角 ----
+	void* input = *(void**)0x961A38;
+	const int off = F29B030(input);            // 0x2A14FD  视角字段偏移
+	if (!off) { SetStatus("input view angles invalid"); goto OUT; }
+
+	auto* va = reinterpret_cast<float*>(static_cast<uint8_t*>(input) + off);
+	float pitch = F_F3D0(va);                   // 0x2A1566
+	float yaw = F_F3D0(va + 1);               // 0x2A1572
+
+	// ---- I. ConVar 与归一化 ----
+	const float sens = GetConVar("sensitivity", 1.0f);   // 0x6DE7C8
+	const float myaw = GetConVar("m_yaw", 0.022f); // 0x74110C
+	const float mpit = GetConVar("m_pitch", 0.8f);   // 0x741148
+
+	pitch = Wrap360(pitch);                     // floorf(x/360+0.5)
+	yaw = Wrap360(yaw);
+
+	// ---- J. 派生量与分组配置 ----
+	F2AE840(&s);  F2AD890(&s);  F2AE9B0(&s);    // 0x2A17A6 / 0x2A1804 / 0x2A186E
+	const int idx = FEF270(0x94F764, F2A0E40(&a, &b) ? b : 0);  // 0x2A19B6
+
+	// ---- K. 打包快照 → 子模块 ----
+	F2A8510(&snapshot, (float)now);             // 0x2A1DFB
+	F2AAFE0(&cmdLocal);                          // 0x2A1E05
+	if (vdata) F29D320(&cmdLocal);
+	else       *(uint8_t*)0x9F3E98 = 0;
+	F29EA40(&cmdLocal);                          // 0x2A1E27
+	F29EE30(&cmdLocal);                          // 0x2A1E31
+
+	// ---- L. 平滑并写回输入视角（唯一写游戏内存处）----
+	if (g_targetPitch != g_curPitch || g_targetYaw != g_curYaw) {  // 0x2A1E5B
+		const float step = g_dt * 64.0f * 8.0f;
+		SmoothAndClamp(&pitch, &yaw, step);      // pitch 夹 ±89
+		if (std::isfinite(pitch) && std::isfinite(yaw)) {
+			F13280(va, &pitch);              // 0x2A207E
+			F13280(va + 1, &yaw);                // 0x2A208C
 		}
+		*(float*)0x9F3C40 = pitch;
+		*(float*)0x9F3C44 = yaw;
+		*(uint8_t*)0x9F3C3C = 1;
+		*(uint32_t*)0x9F3C48 = 0;
+	}
+
+	F29F130(&cmdLocal);                          // 0x2A20ED
+
+	if (dil && *(uint8_t*)0x957168 && *(uint8_t*)0x9571B4)
+		F2A0090(&cmdLocal);                      // 0x2A2158
+
+TAIL:
+	if (*(uint64_t*)0x9F3CB0) {
+		F2A8B60();
+		F29D2A0();
+	}
+	*(uint64_t*)0x9F3CB0 = 0;                    // 0x2A21CB
+OUT:
+	return;                                       // 0x2A143E
+}
+
+#endif // TEST
+float g_snapPitch = 0.f;
+float g_snapYaw = 0.f;
+float g_snapRoll = 0.f;
+bool g_snapshotValid=false;
+void SnapshotAngles(void* cmd)
+{
+	auto* p1 = *reinterpret_cast<uint8_t**>(
+		static_cast<uint8_t*>(cmd) + 0x40);          // CBaseUserCmdPB
+	if (!MEM::Valid(p1)) return;
+
+	auto* p2 = *reinterpret_cast<uint8_t**>(p1 + 0x40);
+	if (!MEM::Valid(p2)) return;
+
+	g_snapPitch = *reinterpret_cast<float*>(p2 + 0x18);   // 0xCFA088
+	g_snapYaw = *reinterpret_cast<float*>(p2 + 0x1C);   // 0xCFA08C
+	g_snapRoll = *reinterpret_cast<float*>(p2 + 0x20);   // 0xCFA090
+
+	g_snapshotValid = true;                                // 0xCCFAE6
+}
+bool g_commitFlag = false;
+bool __fastcall myCreateMove(sdk::ccsgo_input* thisptr, unsigned int stage, bool active)//input, stage就是slot槽
+{
+	
+		++g_reentrancy;
+#ifdef TEST
+
+		//判断entity_list 与 view_matrix 两个签名地址解析成功,schema/netvar 布局解析完成且有效
+		static bool g_offsetsReady =
+			g_entityList != nullptr &&      // 你自己的 entity_list
+			g_viewMatrix != nullptr &&      // 你自己的 view_matrix
+			g_schemaLayoutOk;
+		if (active && g_offsetsReady)
+			PreTick(stage);
+#endif // TEST
+
+		
+		bool result = reinterpret_cast<fnCreateMove>(orgin_createMove)(thisptr, stage, active);
+		//打性能点、给 cmd 环里的槽位打标记、刷新 UI
+		//原本是InitLocalState，但是猜错名字了实际上不是InitLocalState
+
+		if (!active ) {
+			goto OUT;
+		}
+		//HUD / 事件 / 音效
+		//原本是RefreshConfigCache();但是猜错名字了实际上不是
+	
+		
+		
+		auto cmd=GetCurrentCmd(thisptr);
+		if (!cmd) goto OUT;
+		g_commitFlag = false;
+		//从 cmd 读取角度，再存入全局变量
+		SnapshotAngles(cmd);
+
+		// --- 功能模块
+		movement::RunFeatures(cmd);
+		// --- 预检：只有通过才允许提交 ---
+		if (!PreCheck(cmd)) {                            // 0x1C9075 F266720
+			goto REJECT;                                 // 0x1C907C
+		}
+		g_commitFlag = true;
+		// --- 构建：内部包含 autostop pre-pass，把结果写进 NL 自己的暂存记录 ---
+		//   BuildCommand 内部：... → QuickStopPrePass() → AutoStopWriter()
+		//   AutoStopWriter 把 fwd/left/角度写进暂存区 staged{angle,move}
+		BuildCommand(cmd);
+		// --- 提交：把暂存区写进游戏 cmd ---
+		CommitToGame(base);
+		
+		F72000(cmd);
+		ReadbackFromGame(base);                          // 0x1C922D（同 commitFlag 门控）
+		g_commitFlag = false;                            // F267880 清标志 0x2678B6
+		F435DF0(cmd);
+		goto FIN;
 			
 
 		const auto viewAngles = *(QAngle*)((uint8_t*)thisptr + CCSGOInput::m_angViewAngles);
+	REJECT:
+		F72000(cmd);
+		return result;// 0x1C92BE
+	FIN:
+		if (g_counter > 0) --g_counter;
+		F2A2680(cmd);
+		return result;// 0x1C931A
+	OUT:
+		CleanupLocal();                                  // 0x1C932C
+		--g_reentrancy;
+		return result;
 		
 		
-		
+	
 
-		bool  shoot = false;
-		float fire_when = 0.f;
-		convar* subtickMovement = sdk::Cvar->find("sv_subtick_movement_view_angles");//判断是否开启了子帧移动，功能在后续会加入
-		bool on = subtickMovement && subtickMovement->value.i1;
-	}
-	__except (EXCEPTION_EXECUTE_HANDLER) {
-			OutputDebugStringA("[CS2] myCreateMove EXCEPTION!");
-			return result;
-	}
-	return result;
 }
 
 void* myFillCmdAngles(void* a0, void* a1, void* a2, void* a3, void* a4, void* a5, void* a6, void* a7)

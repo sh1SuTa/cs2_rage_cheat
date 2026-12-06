@@ -339,6 +339,9 @@
     <ClInclude Include="context\game.h">
       <Filter>头文件</Filter>
     </ClInclude>
+    <ClInclude Include="feature\movement.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="dllmain.cpp">
@@ -414,6 +417,9 @@
       <Filter>源文件</Filter>
     </ClCompile>
     <ClCompile Include="sdk\client_trace.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="feature\movement.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
   </ItemGroup>
