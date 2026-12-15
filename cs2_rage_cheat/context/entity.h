@@ -6,9 +6,21 @@
 #include <mutex>
 #include<vector>
 #include"../sdk/math/vector.h"
-
+struct Entity_t
+{
+	DWORD64 pawn;
+	DWORD64 GameSceneNode;
+	vector eye;//眼睛位置
+	vector pos;
+	vector viewOffset;//视角偏移，站立一般是（0，0，68.5）左右
+	vector angle;//视角X=pitch，Y=yaw，Z=roll
+    byte team;
+	int health;
+    int armor;
+    vector bone_list[30];//27为视角射线，头7，左眼25，右眼26
+};
 inline DWORD64 *play_controller = nullptr;
-inline DWORD64 LocalPlayerPawn;
+
 inline float g_w, g_h;
 struct Bone_joint_t
 {
@@ -57,4 +69,5 @@ inline EspFrame g_esp_frame;
 inline std::mutex g_esp_mutex;
 namespace context {
     inline vector targetHeadPos;
+    inline DWORD64 LocalPlayerPawn;
 }

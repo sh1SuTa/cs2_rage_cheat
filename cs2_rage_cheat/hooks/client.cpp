@@ -196,15 +196,15 @@ LONG64 frame_stage_notify(void* thisptr, int stage)
 		
 		
 
-			// 本地玩家队伍
+		// 本地玩家队伍
 		auto* local_controller = *reinterpret_cast<void**>(
 				client_base + cs2_dumper::offsets::client_dll::dwLocalPlayerController);
-		LocalPlayerPawn = *((DWORD64*)(client_base + cs2_dumper::offsets::client_dll::dwLocalPlayerPawn));
-		if (!LocalPlayerPawn) {
+		context::LocalPlayerPawn = *((DWORD64*)(client_base + cs2_dumper::offsets::client_dll::dwLocalPlayerPawn));
+		if (!context::LocalPlayerPawn) {
 			OutputDebugStringA("[CS2] LocalPlayerPawn FALSE! \n");
 			return ((FrameStageNotifyFn)orgin_frame_stage_notify)(thisptr, stage);
 		}
-		RageBot::local.local_team = *((uint8_t*)(LocalPlayerPawn + cs2_dumper::schemas::client_dll::C_BaseEntity::m_iTeamNum));
+		RageBot::local.local_team = *((uint8_t*)(context::LocalPlayerPawn + cs2_dumper::schemas::client_dll::C_BaseEntity::m_iTeamNum));
 
 		for (int i = 1; i <= 64; ++i) {
 			auto pawn = RageBot::get_pawn_by_index(i);
@@ -476,11 +476,9 @@ OUT:
 }
 
 #endif // TEST
-float g_snapPitch = 0.f;
-float g_snapYaw = 0.f;
-float g_snapRoll = 0.f;
-bool g_snapshotValid=false;
-void SnapshotAngles(void* cmd)
+
+
+vector SnapshotAngles(void* cmd)
 {
 	auto* p1 = *reinterpret_cast<uint8_t**>(
 		static_cast<uint8_t*>(cmd) + 0x40);          // CBaseUserCmdPB
@@ -488,80 +486,65 @@ void SnapshotAngles(void* cmd)
 
 	auto* p2 = *reinterpret_cast<uint8_t**>(p1 + 0x40);
 	if (!MEM::Valid(p2)) return;
+	vector angles;
+	angles.x = *reinterpret_cast<float*>(p2 + 0x18);   // Pitch
+	angles.y = *reinterpret_cast<float*>(p2 + 0x1C);   // Yaw
+	angles.z = *reinterpret_cast<float*>(p2 + 0x20);   // Roll
 
-	g_snapPitch = *reinterpret_cast<float*>(p2 + 0x18);   // 0xCFA088
-	g_snapYaw = *reinterpret_cast<float*>(p2 + 0x1C);   // 0xCFA08C
-	g_snapRoll = *reinterpret_cast<float*>(p2 + 0x20);   // 0xCFA090
-
-	g_snapshotValid = true;                                // 0xCCFAE6
+	return angles;
 }
-bool g_commitFlag = false;
+Entity_t getEntityByController(cs2_player_controller* controller)
+{
+	Entity_t entity;
+
+	return entity;
+}
+Entity_t RefreshLocal() {
+	const uintptr_t client_base = reinterpret_cast<uintptr_t>(game->client_module);
+
+	auto* local_controller = *reinterpret_cast<void**>(
+		client_base + cs2_dumper::offsets::client_dll::dwLocalPlayerController);
+	Entity_t entity;
+	entity.pawn = *((DWORD64*)(client_base + cs2_dumper::offsets::client_dll::dwLocalPlayerPawn));
+	entity.GameSceneNode = *((DWORD64*)(entity.pawn + cs2_dumper::schemas::client_dll::C_BaseEntity::m_pGameSceneNode));
+	entity.eye = *reinterpret_cast<vector*>(entity.pawn + cs2_dumper::schemas::client_dll::C_BasePlayerPawn::m_vecLastCameraSetupLocalOrigin);
+	entity.pos = *reinterpret_cast<vector*>(entity.GameSceneNode + cs2_dumper::schemas::client_dll::CGameSceneNode::m_vecOrigin);
+	entity.viewOffset = *reinterpret_cast<vector*>(entity.pawn + cs2_dumper::schemas::client_dll::C_BaseModelEntity::m_vecViewOffset);
+	entity.angle = *reinterpret_cast<vector*>(entity.pawn + cs2_dumper::schemas::client_dll::C_CSPlayerPawn::m_angEyeAngles);
+	entity.team = *reinterpret_cast<uint8_t*>(entity.pawn + cs2_dumper::schemas::client_dll::C_BaseEntity::m_iTeamNum);
+	entity.health = *reinterpret_cast<int*>(entity.pawn + cs2_dumper::schemas::client_dll::C_BaseEntity::m_iHealth);
+	entity.armor = *reinterpret_cast<int*>(entity.pawn + cs2_dumper::schemas::client_dll::C_CSPlayerPawn::m_ArmorValue);
+	//entity.bone_list 这是自己，不用骨骼
+	return entity;
+
+}
 bool __fastcall myCreateMove(sdk::ccsgo_input* thisptr, unsigned int stage, bool active)//input, stage就是slot槽
 {
 	
-		++g_reentrancy;
-#ifdef TEST
-
-		//判断entity_list 与 view_matrix 两个签名地址解析成功,schema/netvar 布局解析完成且有效
-		static bool g_offsetsReady =
-			g_entityList != nullptr &&      // 你自己的 entity_list
-			g_viewMatrix != nullptr &&      // 你自己的 view_matrix
-			g_schemaLayoutOk;
-		if (active && g_offsetsReady)
-			PreTick(stage);
-#endif // TEST
+		
 
 		
 		bool result = reinterpret_cast<fnCreateMove>(orgin_createMove)(thisptr, stage, active);
-		//打性能点、给 cmd 环里的槽位打标记、刷新 UI
-		//原本是InitLocalState，但是猜错名字了实际上不是InitLocalState
 
-		if (!active ) {
-			goto OUT;
+		if (!Menu::RageBot ) {
+			return result;
 		}
-		//HUD / 事件 / 音效
-		//原本是RefreshConfigCache();但是猜错名字了实际上不是
-	
-		
-		
 		auto cmd=GetCurrentCmd(thisptr);
-		if (!cmd) goto OUT;
-		g_commitFlag = false;
-		//从 cmd 读取角度，再存入全局变量
-		SnapshotAngles(cmd);
-
-		// --- 功能模块
-		movement::RunFeatures(cmd);
-		// --- 预检：只有通过才允许提交 ---
-		if (!PreCheck(cmd)) {                            // 0x1C9075 F266720
-			goto REJECT;                                 // 0x1C907C
+		if (!cmd) {
+			return result;
 		}
-		g_commitFlag = true;
-		// --- 构建：内部包含 autostop pre-pass，把结果写进 NL 自己的暂存记录 ---
-		//   BuildCommand 内部：... → QuickStopPrePass() → AutoStopWriter()
-		//   AutoStopWriter 把 fwd/left/角度写进暂存区 staged{angle,move}
-		BuildCommand(cmd);
-		// --- 提交：把暂存区写进游戏 cmd ---
-		CommitToGame(base);
 		
-		F72000(cmd);
-		ReadbackFromGame(base);                          // 0x1C922D（同 commitFlag 门控）
-		g_commitFlag = false;                            // F267880 清标志 0x2678B6
-		F435DF0(cmd);
-		goto FIN;
+		Entity_t localEntity = RefreshLocal();
+		getEntityByController((cs2_player_controller*)local_controller);
+
+		//从 cmd 读取角度，再存入
+		localEntity.angle = SnapshotAngles(cmd);
+		
+		
 			
 
 		const auto viewAngles = *(QAngle*)((uint8_t*)thisptr + CCSGOInput::m_angViewAngles);
-	REJECT:
-		F72000(cmd);
-		return result;// 0x1C92BE
-	FIN:
-		if (g_counter > 0) --g_counter;
-		F2A2680(cmd);
-		return result;// 0x1C931A
-	OUT:
-		CleanupLocal();                                  // 0x1C932C
-		--g_reentrancy;
+	
 		return result;
 		
 		
